@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import Stats from 'stats.js';
 import GUI from 'lil-gui';
+import { Terrain } from './terrain.js';
 
 const gui = new GUI();
 gui.domElement.style.position = 'absolute';
@@ -9,8 +10,7 @@ gui.domElement.style.top = '0px';
 gui.domElement.style.right = '0px';
 
 const params = {
-	color: 0x00ff00,
-	rotationSpeed: 1
+	color: 0x00ff00
 };
 
 var stats = new Stats();
@@ -25,6 +25,9 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color( 0x222222 );
 const camera = new THREE.PerspectiveCamera( 75, window.innerWidth / window.innerHeight, 0.1, 1000 );
 
+const terrain = new Terrain( 10, 10, 10, 10 );
+scene.add( terrain );
+
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize( window.innerWidth, window.innerHeight );
 renderer.setAnimationLoop( animate );
@@ -37,24 +40,21 @@ const ambientLight = new THREE.AmbientLight( 0x404040 ); // soft white light
 ambientLight.intensity = 0.5;
 scene.add( ambientLight );
 const sun = new THREE.DirectionalLight( 0xffffff, 1 );
+sun.intensity = 3;
 sun.position.set( 1, 2, 3 );
 scene.add( sun );
 
-const geometry = new THREE.BoxGeometry( 1, 1, 1 );
-const material = new THREE.MeshStandardMaterial( { color: 0x00ff00 } );
-const cube = new THREE.Mesh( geometry, material );
-scene.add( cube );
 
-// GUI folder - must come after cube is created
-const folder = gui.addFolder( 'Cube' );
-folder.addColor( params, 'color' ).onChange( value => {
-	material.color.set( value );
+
+// GUI folder for terrain
+const terrainfolder = gui.addFolder( 'Terrain' );
+terrainfolder.addColor( params, 'color' ).onChange( value => {
+	terrain.material.color.set( value );
 } );
-folder.add( params, 'rotationSpeed', 0, 5 );
-folder.add(cube.position, 'x', -5, 5);
-folder.add(cube.position, 'y', -5, 5);
-folder.add(cube.position, 'z', -5, 5);
-folder.open();
+terrainfolder.add( terrain, 'width', 1, 50, 1 );
+terrainfolder.add( terrain, 'height', 1, 50, 1 );
+
+terrainfolder.open();
 
 camera.position.z = 5;
 controls.update();
@@ -70,8 +70,8 @@ function onWindowResize() {
 function animate( time ) {
 
   controls.update();
-  cube.rotation.x = time / 2000 * params.rotationSpeed;
-  cube.rotation.y = time / 1000 * params.rotationSpeed;
+ // cube.rotation.x = time / 2000 * params.rotationSpeed;
+  //cube.rotation.y = time / 1000 * params.rotationSpeed;
 
   stats.begin();
   renderer.render( scene, camera );
